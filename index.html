@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação Dinâmica de Conhecimentos Gerais</title>
+    <style>
+        /* CSS para personalizar a aparência da avaliação */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2532e7;
+            color: #abaafc;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #6c77df;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgb(104, 71, 255);
+            text-align: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .aluno-info {
+            font-size: 1em;
+            color: #51aeb4;
+            margin-bottom: 20px;
+        }
+
+        .aluno-info strong {
+            color: #224d77;
+        }
+
+        #pergunta-atual {
+            font-size: 1.5em;
+            color: #2c8dee;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: left;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        #alternativas {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .alternativa-item {
+            cursor: pointer;
+            background-color: #9fdceb;
+            padding: 15px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .alternativa-item:hover {
+            background-color: #95dcee;
+            transform: translateY(-2px);
+        }
+
+        .alternativa-item input[type="radio"] {
+            margin-right: 15px;
+            accent-color: #3498db;
+            transform: scale(1.2);
+        }
+
+        #botao-proximo, #botao-finalizar {
+            background-color: #3498db;
+            color: #abddfa;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        #botao-proximo:hover, #botao-finalizar:hover {
+            background-color: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        #resultado {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-top: 30px;
+            color: #65b2ff;
+            display: none; /* Inicia escondido */
+        }
+
+        #resultado .pontuacao {
+            color: #4427ae;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Avaliação de Conhecimentos Gerais</h1>
+
+        <div class="aluno-info">
+            <strong>Aluno:</strong> Emanuelly Rugiski | <strong>Número de Chamada:</strong> 5
+        </div>
+
+        <div id="pergunta-atual"></div>
+        <div id="alternativas"></div>
+
+        <button id="botao-proximo">Próxima Pergunta</button>
+        <button id="botao-finalizar" style="display: none;">Finalizar Avaliação</button>
+        
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        // Array de objetos com as perguntas e alternativas
+        // Cada pergunta é um objeto com a chave "pergunta" e um array de "alternativas"
+        // Cada alternativa é um objeto com "texto" e a flag "correta"
+        const perguntas = [
+            {
+                pergunta: "Qual é a unidade de medida padrão para a força no Sistema Internacional (SI)?",
+                alternativas: [
+                    { texto: "Joule (J)", correta: false },
+                    { texto: "Watt (W)", correta: false },
+                    { texto: "Newton (N)", correta: true },
+                    { texto: "Pascal (Pa)", correta: false }
+                ]
+            },
+            {
+                pergunta: "Em qual parte da célula a fotossíntese ocorre nas plantas?",
+                alternativas: [
+                    { texto: "Mitocôndria", correta: false },
+                    { texto: "Núcleo", correta: false },
+                    { texto: "Ribossomo", correta: false },
+                    { texto: "Cloroplasto", correta: true }
+                ]
+            },
+            {
+                pergunta: "Qual é o resultado da operação (3 + 2)?",
+                alternativas: [
+                    { texto: "25", correta: true },
+                    { texto: "13", correta: false },
+                    { texto: "15", correta: false },
+                    { texto: "10", correta: false }
+                ]
+            },
+            {
+                pergunta: "Qual é o nome da teoria que descreve a origem e evolução do universo a partir de uma singularidade?",
+                alternativas: [
+                    { texto: "Teoria da Relatividade", correta: false },
+                    { texto: "Teoria do Estado Estacionário", correta: false },
+                    { texto: "Teoria do Big Bang", correta: true },
+                    { texto: "Teoria das Cordas", correta: false }
+                ]
+            },
+            {
+                pergunta: "Qual é a principal função do DNA em um organismo?",
+                alternativas: [
+                    { texto: "Transportar oxigênio", correta: false },
+                    { texto: "Armazenar informações genéticas", correta: true },
+                    { texto: "Fornecer energia", correta: false },
+                    { texto: "Regular a temperatura", correta: false }
+                ]
+            },
+            {
+                pergunta: "Em um triângulo retângulo, qual é o nome do lado oposto ao ângulo de 90°?",
+                alternativas: [
+                    { texto: "Cateto", correta: false },
+                    { texto: "Hipotenusa", correta: true },
+                    { texto: "Base", correta: false },
+                    { texto: "Altura", correta: false }
+                ]
+            }
+        ];
+
+        let indicePerguntaAtual = 0;
+        let pontuacao = 0;
+        let respostasUsuario = [];
+
+        // Elementos do DOM
+        const perguntaAtualElemento = document.getElementById('pergunta-atual');
+        const alternativasElemento = document.getElementById('alternativas');
+        const botaoProximo = document.getElementById('botao-proximo');
+        const botaoFinalizar = document.getElementById('botao-finalizar');
+        const resultadoElemento = document.getElementById('resultado');
+
+        // Função principal para exibir a pergunta atual
+        function mostraPergunta() {
+            // Limpa as alternativas anteriores
+            alternativasElemento.innerHTML = '';
+            
+            // Verifica se ainda há perguntas a serem exibidas
+            if (indicePerguntaAtual < perguntas.length) {
+                const pergunta = perguntas[indicePerguntaAtual];
+                perguntaAtualElemento.textContent = `P${indicePerguntaAtual + 1}: ${pergunta.pergunta}`;
+
+                mostraAlternativas(pergunta.alternativas);
+            } else {
+                // Se não houver mais perguntas, finaliza a avaliação
+                finalizarAvaliacao();
+            }
+        }
+
+        // Função para gerar os botões de escolha (radio buttons)
+        function mostraAlternativas(alternativas) {
+            alternativas.forEach((alternativa, indice) => {
+                const divAlternativa = document.createElement('div');
+                divAlternativa.classList.add('alternativa-item');
+                
+                const inputRadio = document.createElement('input');
+                inputRadio.type = 'radio';
+                inputRadio.name = 'alternativa-selecionada';
+                inputRadio.value = indice;
+                
+                const label = document.createElement('label');
+                label.textContent = alternativa.texto;
+                label.htmlFor = inputRadio.id; // Boa prática de acessibilidade
+                
+                divAlternativa.appendChild(inputRadio);
+                divAlternativa.appendChild(label);
+                alternativasElemento.appendChild(divAlternativa);
+            });
+        }
+
+        // Função para processar a resposta do usuário
+        function processarResposta() {
+            const alternativaSelecionada = document.querySelector('input[name="alternativa-selecionada"]:checked');
+            if (alternativaSelecionada) {
+                const indiceSelecionado = parseInt(alternativaSelecionada.value);
+                const respostaCorreta = perguntas[indicePerguntaAtual].alternativas[indiceSelecionado].correta;
+                
+                respostasUsuario.push({
+                    pergunta: perguntas[indicePerguntaAtual].pergunta,
+                    respostaSelecionada: perguntas[indicePerguntaAtual].alternativas[indiceSelecionado].texto,
+                    correta: respostaCorreta
+                });
+
+                if (respostaCorreta) {
+                    pontuacao++;
+                }
+
+                // Avança para a próxima pergunta
+                indicePerguntaAtual++;
+                mostraPergunta();
+            } else {
+                alert('Por favor, selecione uma alternativa antes de continuar.');
+            }
+        }
+
+        // Função para finalizar a avaliação e exibir a pontuação
+        function finalizarAvaliacao() {
+            perguntaAtualElemento.style.display = 'none';
+            alternativasElemento.style.display = 'none';
+            botaoProximo.style.display = 'none';
+            botaoFinalizar.style.display = 'none';
+
+            resultadoElemento.style.display = 'block';
+
+            // Personalizando a mensagem final com base na pontuação
+            let mensagem = '';
+            const porcentagemAcertos = (pontuacao / perguntas.length) * 100;
+            
+            if (porcentagemAcertos === 100) {
+                mensagem = "Excelente! Você acertou todas as perguntas. Parabéns!";
+            } else if (porcentagemAcertos >= 50) {
+                mensagem = "Muito bem! Você teve um bom desempenho na avaliação.";
+            } else {
+                mensagem = "Você pode melhorar. Revise os conceitos para a próxima vez.";
+            }
+
+            resultadoElemento.innerHTML = `
+                <p>${mensagem}</p>
+                <p>Você teve <span class="pontuacao">${pontuacao} acerto(s)</span> de ${perguntas.length} perguntas.</p>
+            `;
+        }
+
+        // Event Listeners
+        botaoProximo.addEventListener('click', () => {
+            processarResposta();
+            if (indicePerguntaAtual === perguntas.length - 1) {
+                botaoProximo.style.display = 'none';
+                botaoFinalizar.style.display = 'block';
+            }
+        });
+        
+        botaoFinalizar.addEventListener('click', finalizarAvaliacao);
+
+        // Inicia a avaliação
+        mostraPergunta();
+
+    </script>
+</body>
+</html>
